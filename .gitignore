@@ -1,2 +1,32 @@
+# Environment
 .env
-/node_modules
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# Test files
+test_*.json
+*.test.json
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build
+dist/
+build/
+*.tsbuildinfo
