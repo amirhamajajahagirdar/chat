@@ -4,7 +4,7 @@ export const generateToken = (userId, email) => {
     return jwt.sign(
         { userId, email },
         process.env.JWT_SECRET,
-        { expiresIn: "7d" }
+        { expiresIn: "30d" }
     );
 };
 
@@ -20,8 +20,8 @@ export const verifyToken = (token) => {
 export const cookieOptions = {
     httpOnly: true,           // Prevents XSS - JavaScript cannot access
     secure: process.env.NODE_ENV === "production", // HTTPS only in production
-    sameSite: "lax",          // CSRF protection
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in milliseconds
+    sameSite: "strict",       // CSRF protection
+    maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days in milliseconds
     path: "/"                 // Available on all routes
 };
 

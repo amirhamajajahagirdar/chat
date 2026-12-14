@@ -10,6 +10,9 @@ node_modules/
 test_*.json
 *.test.json
 
+# Cookie files
+cookies*.txt
+
 # Logs
 *.log
 npm-debug.log*

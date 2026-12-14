@@ -6,12 +6,21 @@ import cors from "cors";
 import rateLimit from "express-rate-limit";
 import mongoSanitize from "express-mongo-sanitize";
 import xss from "xss-clean";
-import dbconnect from './db/dbconnect.js';
-import authRouter from './rout/authUser.js';
+import path from "path";
+import { fileURLToPath } from "url";
+import fs from "fs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const envPath = path.resolve(__dirname, '../.env');
+
+console.log("Looking for .env at:", envPath);
+console.log("File exists:", fs.existsSync(envPath));
+
+// Load env FIRST with explicit path - MUST be before any imports that use process.env
+const result = dotenv.config({ path: envPath });
+console.log("Dotenv result:", result);
 
 const app = express();
-
-dotenv.config();
 
 // ========== SECURITY MIDDLEWARE ==========
 
@@ -23,7 +32,7 @@ app.use(helmet({
 
 // 2. CORS - Configure for your frontend
 app.use(cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:3000",
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
     credentials: true, // Allow cookies
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization"]
@@ -59,10 +68,22 @@ app.use(mongoSanitize());
 // 7. Data sanitization against XSS
 app.use(xss());
 
+// Dynamic imports AFTER dotenv.config() so process.env is available
+const { default: dbconnect } = await import('./db/dbconnect.js');
+const { default: authRouter } = await import('./rout/authUser.js');
+const { default: messageRouter } = await import('./rout/messageRout.js');
+const { default: userRouter } = await import('./rout/userRoutes.js');
+
 // ========== ROUTES ==========
 
 // Apply stricter rate limiting to auth routes
 app.use('/api/auth', authLimiter, authRouter);
+
+// Apply message routes
+app.use('/api/message', messageRouter);
+
+// Apply user routes
+app.use('/api/user', userRouter);
 
 app.get("/", (req, res) => {
     res.json({ 
@@ -93,7 +114,7 @@ app.use((err, req, res, next) => {
     });
 });
 
-const port = process.env.PORT || 5000;
+const port = process.env.PORT || 3000;
 
 const startServer = async () => {
     try {
@@ -107,4 +128,5 @@ const startServer = async () => {
     }
 };
 
+// Start server
 startServer();
